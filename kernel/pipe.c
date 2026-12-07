@@ -7,11 +7,13 @@
 #include "fs.h"
 #include "sleeplock.h"
 #include "file.h"
+#include "pipestat.h"
 
 #define PIPESIZE 512
 
 struct pipe {
   struct spinlock lock;
+  int id;
   char data[PIPESIZE];
   uint nread;    // number of bytes read
   uint nwrite;   // number of bytes written
@@ -43,6 +45,7 @@ pipealloc(struct file **f0, struct file **f1)
   (*f1)->readable = 0;
   (*f1)->writable = 1;
   (*f1)->pipe = pi;
+  pi->id = pipemon_created();
   return 0;
 
 bad:
@@ -69,6 +72,7 @@ pipeclose(struct pipe *pi, int writable)
   if (pi->readopen == 0 && pi->writeopen == 0) {
     release(&pi->lock);
     kfree((char *)pi);
+    pipemon_closed();
   } else
     release(&pi->lock);
 }
@@ -78,11 +82,13 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
 {
   int i = 0;
   struct proc *pr = myproc();
+  int id = pi->id;
 
   acquire(&pi->lock);
   while (i < n) {
     if (pi->readopen == 0 || killed(pr)) {
       release(&pi->lock);
+      pipemon_record(id, PIPE_OP_WRITE, i > 0 ? i : -1);
       return -1;
     }
     if (pi->nwrite == pi->nread + PIPESIZE) { //DOC: pipewrite-full
@@ -104,6 +110,7 @@ pipewrite(struct pipe *pi, uint64 addr, int n)
   }
   wakeup(&pi->nread);
   release(&pi->lock);
+  pipemon_record(id, PIPE_OP_WRITE, i);
 
   return i;
 }
@@ -113,12 +120,14 @@ piperead(struct pipe *pi, uint64 addr, int n)
 {
   int i;
   struct proc *pr = myproc();
+  int id = pi->id;
   char ch;
 
   acquire(&pi->lock);
   while (pi->nread == pi->nwrite && pi->writeopen) { //DOC: pipe-empty
     if (killed(pr)) {
       release(&pi->lock);
+      pipemon_record(id, PIPE_OP_READ, -1);
       return -1;
     }
     sleep_prepare(&pi->nread); //DOC: piperead-sleep
@@ -139,5 +148,6 @@ piperead(struct pipe *pi, uint64 addr, int n)
   }
   wakeup(&pi->nwrite); //DOC: piperead-wakeup
   release(&pi->lock);
+  pipemon_record(id, PIPE_OP_READ, i);
   return i;
 }

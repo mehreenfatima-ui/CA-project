@@ -139,3 +139,23 @@ sys_getpinfo(void)
   argaddr(0, &addr);
   return kgetpinfo(addr);
 }
+
+uint64
+sys_getpipeinfo(void)
+{
+  uint64 addr;
+
+  argaddr(0, &addr);
+  return pipemon_getstats(addr);
+}
+
+uint64
+sys_getpipehist(void)
+{
+  uint64 addr;
+  int max;
+
+  argaddr(0, &addr);
+  argint(1, &max);
+  return pipemon_gethist(addr, max);
+}

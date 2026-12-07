@@ -2,6 +2,8 @@
 
 struct stat;
 struct pstat;
+struct pipe_stats;
+struct pipe_hist_rec;
 
 // system calls
 int fork(void);
@@ -29,6 +31,8 @@ int sync(void);
 int setpriority(int, int);
 int getpriority(int);
 int getpinfo(struct pstat *);
+int getpipeinfo(struct pipe_stats *);
+int getpipehist(struct pipe_hist_rec *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

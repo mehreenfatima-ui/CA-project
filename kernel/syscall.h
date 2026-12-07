@@ -24,3 +24,5 @@
 #define SYS_setpriority 23
 #define SYS_getpriority 24
 #define SYS_getpinfo    25
+#define SYS_getpipeinfo 26
+#define SYS_getpipehist 27

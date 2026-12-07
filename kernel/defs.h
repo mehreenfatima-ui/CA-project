@@ -73,6 +73,14 @@ void            pipeclose(struct pipe*, int);
 int             piperead(struct pipe*, uint64, int);
 int             pipewrite(struct pipe*, uint64, int);
 
+// pipemon.c
+void            pipemoninit(void);
+int             pipemon_created(void);
+void            pipemon_closed(void);
+void            pipemon_record(int, int, int);
+int             pipemon_getstats(uint64);
+int             pipemon_gethist(uint64, int);
+
 // printk.c
 int             printk(char*, ...) __attribute__ ((format (printf, 1, 2)));
 void            panic(char*) __attribute__((noreturn));

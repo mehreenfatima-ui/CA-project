@@ -106,6 +106,8 @@ extern uint64 sys_sync(void);
 extern uint64 sys_setpriority(void);
 extern uint64 sys_getpriority(void);
 extern uint64 sys_getpinfo(void);
+extern uint64 sys_getpipeinfo(void);
+extern uint64 sys_getpipehist(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -136,6 +138,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setpriority] = sys_setpriority,
   [SYS_getpriority] = sys_getpriority,
   [SYS_getpinfo]    = sys_getpinfo,
+  [SYS_getpipeinfo] = sys_getpipeinfo,
+  [SYS_getpipehist] = sys_getpipehist,
   // clang-format on
 };
 

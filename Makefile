@@ -24,6 +24,7 @@ OBJS = \
   $K/sleeplock.o \
   $K/file.o \
   $K/pipe.o \
+  $K/pipemon.o \
   $K/exec.o \
   $K/sysfile.o \
   $K/kernelvec.o \
@@ -152,7 +153,9 @@ UPROGS=\
 	$U/_sync\
 	$U/_ps\
 	$U/_setprio\
-	$U/_priotest
+	$U/_priotest\
+	$U/_pipeinfo\
+	$U/_pipetest
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

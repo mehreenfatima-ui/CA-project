@@ -46,3 +46,5 @@ entry("sync");
 entry("setpriority");
 entry("getpriority");
 entry("getpinfo");
+entry("getpipeinfo");
+entry("getpipehist");
